@@ -19,13 +19,13 @@ python app.py
 または
 
 ```bash
-uvicorn app:app --reload --host 0.0.0.0 --port 8001
+uvicorn app:app --reload --host 0.0.0.0 --port 8002
 ```
 
 ### 3. ブラウザでアクセス
 
 ```
-http://localhost:8001
+http://localhost:8002
 ```
 
 ## 使い方

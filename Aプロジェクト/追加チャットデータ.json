@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Watanabe",
+    "Time": "2025/11/10 09:00:00",
+    "message": "おはようございます"
+  },
+  {
+    "name": "Ito",
+    "Time": "2025/11/10 09:00:10",
+    "message": "おはようございます"
+  },
+  {
+    "name": "Watanabe",
+    "Time": "2025/11/10 09:30:00",
+    "message": "データベースのマイグレーションを実行する方法を教えてください。"
+  },
+  {
+    "name": "Ito",
+    "Time": "2025/11/10 09:32:15",
+    "message": "Djangoの場合は`python manage.py migrate`、Railsの場合は`rails db:migrate`です。マイグレーションファイルを作成するには`python manage.py makemigrations`または`rails generate migration`を使用します。"
+  },
+  {
+    "name": "Watanabe",
+    "Time": "2025/11/10 10:15:00",
+    "message": "テストコードの書き方を教えてください。ユニットテストと統合テストの違いは？"
+  },
+  {
+    "name": "Ito",
+    "Time": "2025/11/10 10:17:30",
+    "message": "ユニットテストは個別の関数やメソッドをテストします。統合テストは複数のコンポーネントが連携して動作することをテストします。Pythonの場合は`pytest`、JavaScriptの場合は`Jest`が一般的です。"
+  },
+  {
+    "name": "Watanabe",
+    "Time": "2025/11/10 11:00:00",
+    "message": "デプロイの手順を教えてください。"
+  },
+  {
+    "name": "Ito",
+    "Time": "2025/11/10 11:02:45",
+    "message": "1. コードをリポジトリにプッシュ、2. CI/CDパイプラインが自動実行、3. テストが通れば本番環境にデプロイ。手動デプロイの場合は、サーバーにSSH接続して`git pull`と`docker-compose up -d --build`を実行します。"
+  }
+]
+

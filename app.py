@@ -2,17 +2,19 @@
 FastAPIアプリケーション
 ナレッジ統合Q&AシステムのWeb APIサーバー
 """
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
 import os
+import shutil
+import re
 
 from knowledge_tool.knowledge_integrator import integrate_knowledge
 from knowledge_tool.qa_system import QASystem
-from knowledge_tool.config import OUTPUT_MD_FILE
+from knowledge_tool.config import OUTPUT_MD_FILE, PROJECT_A_DIR, PROJECT_B_DIR
 
 # FastAPIアプリケーションを初期化
 app = FastAPI(title="ナレッジ統合Q&Aシステム")
@@ -69,6 +71,13 @@ class IntegrateResponse(BaseModel):
     file_path: str
 
 
+class UploadResponse(BaseModel):
+    """アップロードレスポンスモデル"""
+    message: str
+    uploaded_count: int
+    files: list = []
+
+
 # ルートエンドポイント
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
@@ -117,7 +126,7 @@ async def query(request: QueryRequest):
         qa = get_qa_system()
         
         # 質問に対して検索
-        results = qa.query(request.question)
+        results = qa.query(request.question, n_results=5)
         
         if not results:
             return QueryResponse(
@@ -125,8 +134,20 @@ async def query(request: QueryRequest):
                 sources=[]
             )
         
-        # 最も関連性の高い結果を回答として使用
-        answer = results[0]['text']
+        # 複数の検索結果を統合して、より分かりやすい回答を生成
+        # まず、Q&A形式の回答を探す
+        qa_answer = None
+        for result in results:
+            if '**回答**:' in result['text']:
+                qa_answer = extract_qa_answer(result['text'])
+                if qa_answer:
+                    break
+        
+        # Q&A形式の回答が見つかった場合はそれを使用、なければ手順書から回答を生成
+        if qa_answer:
+            answer = qa_answer
+        else:
+            answer = format_answer(results, request.question)
         
         # 関連情報のリストを作成
         sources = [
@@ -145,6 +166,140 @@ async def query(request: QueryRequest):
         raise HTTPException(status_code=500, detail=f"検索エラー: {str(e)}")
 
 
+def extract_qa_answer(text: str) -> str:
+    """
+    Q&A形式のテキストから回答部分を抽出します
+    
+    Args:
+        text: Q&A形式のテキスト
+        
+    Returns:
+        抽出された回答文（見つからない場合はNone）
+    """
+    if '**回答**:' not in text:
+        return None
+    
+    # 回答部分を抽出
+    answer_match = text.split('**回答**:')
+    if len(answer_match) < 2:
+        return None
+    
+    answer_text = answer_match[1]
+    
+    # 次のセクション（---や次の見出し）までを取得
+    lines = answer_text.split('\n')
+    answer_lines = []
+    
+    for line in lines:
+        # 次の見出し（### で始まる行）が来たら終了
+        if line.strip().startswith('###') and len(answer_lines) > 0:
+            break
+        # ---で区切られる場合は終了
+        if line.strip() == '---' and len(answer_lines) > 0:
+            break
+        answer_lines.append(line)
+    
+    answer_text = '\n'.join(answer_lines).strip()
+    
+    # 不要な情報を削除
+    answer_text = re.sub(r'^\*\*質問者\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+    answer_text = re.sub(r'^\*\*質問\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+    answer_text = re.sub(r'^\*\*回答者\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+    answer_text = re.sub(r'^\*\*関連情報\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+    answer_text = re.sub(r'^\d+\.\s*##.*$', '', answer_text, flags=re.MULTILINE)
+    answer_text = re.sub(r'^### .+$', '', answer_text, flags=re.MULTILINE)
+    
+    # 空行を整理
+    answer_text = re.sub(r'\n{3,}', '\n\n', answer_text)
+    answer_text = answer_text.strip()
+    
+    return answer_text if answer_text else None
+
+
+def format_answer(results: list, question: str) -> str:
+    """
+    検索結果を整形して、分かりやすい回答を生成します
+    
+    Args:
+        results: 検索結果のリスト
+        question: 質問文
+        
+    Returns:
+        整形された回答文
+    """
+    if not results:
+        return "申し訳ございませんが、該当する情報が見つかりませんでした。"
+    
+    # 最も関連性の高い結果を取得
+    best_result = results[0]
+    best_text = best_result['text']
+    
+    # Q&A形式の回答を抽出（質問者、回答者の情報がある場合）
+    if '**質問者**' in best_text and '**回答**' in best_text:
+        # Q&A形式から回答部分だけを抽出
+        answer_match = best_text.split('**回答**:')
+        if len(answer_match) > 1:
+            # 回答部分を取得（---で区切られる前まで、または次の見出しまで）
+            answer_text = answer_match[1]
+            
+            # 次のセクション（---や見出し）までを取得
+            # まず---で分割
+            answer_parts = answer_text.split('\n---')
+            answer_text = answer_parts[0]
+            
+            # 次の見出し（### で始まる行）までを取得
+            lines = answer_text.split('\n')
+            answer_lines = []
+            for line in lines:
+                # 次の見出しが来たら終了
+                if line.strip().startswith('###') and len(answer_lines) > 0:
+                    break
+                answer_lines.append(line)
+            
+            answer_text = '\n'.join(answer_lines).strip()
+            
+            # 見出しや不要な情報を削除
+            answer_text = re.sub(r'^### .+$', '', answer_text, flags=re.MULTILINE)
+            answer_text = re.sub(r'^\*\*質問者\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+            answer_text = re.sub(r'^\*\*質問\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+            answer_text = re.sub(r'^\*\*回答者\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+            answer_text = re.sub(r'^\*\*関連情報\*\*:.*$', '', answer_text, flags=re.MULTILINE)
+            answer_text = re.sub(r'^\d+\.\s*##.*$', '', answer_text, flags=re.MULTILINE)
+            answer_text = answer_text.strip()
+            
+            if answer_text:
+                return answer_text
+    
+    # 手順書からの回答の場合、見出しを整理
+    if '##' in best_text or '###' in best_text:
+        # 見出しを含む場合は、そのセクション全体を返す
+        lines = best_text.split('\n')
+        formatted_lines = []
+        skip_until_content = False
+        
+        for line in lines:
+            # 不要な見出しをスキップ
+            if line.startswith('## 📚') or line.startswith('## ❓'):
+                skip_until_content = True
+                continue
+            if skip_until_content and (line.startswith('###') or line.strip()):
+                skip_until_content = False
+            
+            if not skip_until_content:
+                formatted_lines.append(line)
+        
+        formatted_text = '\n'.join(formatted_lines).strip()
+        if formatted_text:
+            return formatted_text
+    
+    # その他の場合は、最初の結果をそのまま返す（ただし長すぎる場合は要約）
+    if len(best_text) > 1000:
+        # 長い場合は最初の部分と最後の部分を結合
+        return best_text[:500] + "\n\n...（続きがあります）...\n\n" + best_text[-500:]
+    
+    return best_text
+
+
 @app.get("/api/knowledge")
 async def get_knowledge():
     """
@@ -160,7 +315,52 @@ async def get_knowledge():
     )
 
 
+@app.post("/api/upload", response_model=UploadResponse)
+async def upload_files(files: list[UploadFile] = File(...)):
+    """
+    ファイルをアップロードして、プロジェクトフォルダに保存します
+    
+    Args:
+        files: アップロードするファイルのリスト
+        
+    Returns:
+        アップロード結果
+    """
+    uploaded_files = []
+    upload_dir = PROJECT_A_DIR  # デフォルトでAプロジェクトに保存
+    
+    try:
+        # アップロードディレクトリが存在しない場合は作成
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        
+        for file in files:
+            # ファイル拡張子をチェック
+            file_ext = Path(file.filename).suffix.lower()
+            if file_ext not in ['.json', '.md']:
+                continue
+            
+            # ファイルを保存
+            file_path = upload_dir / file.filename
+            
+            # 同名ファイルが存在する場合は上書き
+            with open(file_path, 'wb') as f:
+                shutil.copyfileobj(file.file, f)
+            
+            uploaded_files.append(file.filename)
+        
+        if not uploaded_files:
+            raise HTTPException(status_code=400, detail="有効なファイル（JSONまたはMD）がありません")
+        
+        return UploadResponse(
+            message=f"{len(uploaded_files)}個のファイルをアップロードしました",
+            uploaded_count=len(uploaded_files),
+            files=uploaded_files
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"アップロードエラー: {str(e)}")
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    uvicorn.run(app, host="0.0.0.0", port=8002)
 

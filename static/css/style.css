@@ -62,6 +62,7 @@ header h1 {
     border-right: 1px solid #e0e0e0;
     display: flex;
     flex-direction: column;
+    min-height: 600px;
 }
 
 .knowledge-section {
@@ -237,9 +238,10 @@ header h1 {
     padding: 20px;
     background: white;
     border-radius: 12px;
-    max-height: 500px;
+    max-height: 400px;
     font-size: 0.95em;
     line-height: 1.8;
+    margin-top: 15px;
 }
 
 .knowledge-content h1,
@@ -372,5 +374,65 @@ header h1 {
 .chat-messages::-webkit-scrollbar-thumb:hover,
 .knowledge-content::-webkit-scrollbar-thumb:hover {
     background: #555;
+}
+
+/* ドラッグ&ドロップエリア */
+.drop-zone {
+    margin-bottom: 15px;
+    padding: 40px 30px;
+    border: 3px dashed #667eea;
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.drop-zone:hover {
+    background: #f0f0ff;
+    border-color: #764ba2;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+}
+
+.drop-zone.drag-over {
+    background: #e8e8ff;
+    border-color: #667eea;
+    border-style: solid;
+    transform: scale(1.02);
+}
+
+.drop-zone-content {
+    pointer-events: none;
+    width: 100%;
+}
+
+.drop-zone-icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+}
+
+.drop-zone-text {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.drop-zone-hint {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.drop-zone-formats {
+    font-size: 0.85em;
+    color: #999;
+    margin-top: 10px;
 }
 

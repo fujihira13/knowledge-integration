@@ -50,6 +50,17 @@
                     <button id="refreshBtn" class="btn-refresh">🔄 更新</button>
                 </div>
 
+                <!-- ドラッグ&ドロップエリア -->
+                <div id="dropZone" class="drop-zone">
+                    <div class="drop-zone-content">
+                        <p class="drop-zone-icon">📎</p>
+                        <p class="drop-zone-text">ファイルをドラッグ&ドロップ</p>
+                        <p class="drop-zone-hint">またはクリックしてファイルを選択</p>
+                        <p class="drop-zone-formats">対応形式: JSON, MD</p>
+                        <input type="file" id="fileInput" multiple accept=".json,.md" style="display: none;">
+                    </div>
+                </div>
+
                 <div id="knowledgeContent" class="knowledge-content">
                     <p class="loading-message">ナレッジベースを読み込み中...</p>
                 </div>

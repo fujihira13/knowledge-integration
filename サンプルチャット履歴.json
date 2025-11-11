@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Tanaka",
+    "Time": "2025/11/09 10:00:00",
+    "message": "おはようございます"
+  },
+  {
+    "name": "Sato",
+    "Time": "2025/11/09 10:00:15",
+    "message": "おはようございます"
+  },
+  {
+    "name": "Tanaka",
+    "Time": "2025/11/09 10:15:00",
+    "message": "Reactのコンポーネントでエラーが出ます。`Cannot read property 'map' of undefined`と表示されます。どうすればいいですか？"
+  },
+  {
+    "name": "Sato",
+    "Time": "2025/11/09 10:17:30",
+    "message": "配列がundefinedの可能性があります。初期値を空配列に設定してください。`const items = data || [];`のようにしてからmapを使うと安全です。"
+  },
+  {
+    "name": "Tanaka",
+    "Time": "2025/11/09 11:20:00",
+    "message": "APIからデータを取得する際に、認証トークンはどこに設定すればいいですか？"
+  },
+  {
+    "name": "Sato",
+    "Time": "2025/11/09 11:22:45",
+    "message": "axiosを使っている場合は、`axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;`で設定できます。または、各リクエストのheadersに`Authorization: Bearer ${token}`を追加してください。"
+  },
+  {
+    "name": "Tanaka",
+    "Time": "2025/11/09 14:30:00",
+    "message": "環境変数の設定方法を教えてください。.envファイルの書き方は？"
+  },
+  {
+    "name": "Sato",
+    "Time": "2025/11/09 14:32:20",
+    "message": ".envファイルは`KEY=value`の形式で記述します。改行で区切って複数の変数を設定できます。例：`API_URL=https://api.example.com`。Reactの場合は`REACT_APP_`プレフィックスが必要です。"
+  },
+  {
+    "name": "Tanaka",
+    "Time": "2025/11/09 15:45:00",
+    "message": "Gitでブランチを切る方法を教えてください。"
+  },
+  {
+    "name": "Sato",
+    "Time": "2025/11/09 15:47:15",
+    "message": "`git checkout -b feature/new-feature`で新しいブランチを作成して切り替えられます。または`git branch feature/new-feature`で作成してから`git checkout feature/new-feature`で切り替えることもできます。"
+  }
+]
+
