@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ナレッジ統合Q&Aシステム</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 ナレッジ統合Q&Aシステム</h1>
+            <p class="subtitle">プロジェクトのチャット履歴と手順書から質問に即答</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 左側: Q&Aエリア -->
+            <div class="qa-section">
+                <div class="section-header">
+                    <h2>💬 質問する</h2>
+                    <button id="integrateBtn" class="btn-integrate">🔄 ナレッジ統合</button>
+                </div>
+
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="message bot-message">
+                            <div class="message-content">
+                                こんにちは！プロジェクトに関する質問をどうぞ。ナレッジを統合するには右上の「ナレッジ統合」ボタンをクリックしてください。
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input 
+                            type="text" 
+                            id="questionInput" 
+                            class="chat-input" 
+                            placeholder="質問を入力してください..."
+                            autocomplete="off"
+                        >
+                        <button id="sendBtn" class="btn-send">送信</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側: ナレッジベース表示エリア -->
+            <div class="knowledge-section">
+                <div class="section-header">
+                    <h2>📖 統合ナレッジベース</h2>
+                    <button id="refreshBtn" class="btn-refresh">🔄 更新</button>
+                </div>
+
+                <div id="knowledgeContent" class="knowledge-content">
+                    <p class="loading-message">ナレッジベースを読み込み中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ローディングオーバーレイ -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>処理中...</p>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+
