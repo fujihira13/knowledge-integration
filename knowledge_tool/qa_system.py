@@ -3,6 +3,7 @@ Q&Aシステムモジュール
 統合ナレッジベースをベクトル化し、質問に対して類似度の高い情報を検索します
 """
 import re
+import os
 from pathlib import Path
 from typing import List, Dict
 import chromadb
@@ -16,6 +17,9 @@ from knowledge_tool.config import (
     CHUNK_SIZE,
     CHUNK_OVERLAP
 )
+
+# ChromaDBのテレメトリーを無効化
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
 
 
 class QASystem:
@@ -31,7 +35,10 @@ class QASystem:
         CHROMA_DB_DIR.mkdir(parents=True, exist_ok=True)
         self.client = chromadb.PersistentClient(
             path=str(CHROMA_DB_DIR),
-            settings=Settings(anonymized_telemetry=False)
+            settings=Settings(
+                anonymized_telemetry=False,
+                allow_reset=True
+            )
         )
         
         # コレクション名

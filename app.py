@@ -134,20 +134,43 @@ async def query(request: QueryRequest):
                 sources=[]
             )
         
+        # デバッグ用：検索結果をログに出力
+        print(f"\n=== 質問: {request.question} ===")
+        for i, result in enumerate(results[:3]):
+            print(f"結果 {i+1} (スコア: {result['score']:.3f}):")
+            print(result['text'][:200] + "...")
+        
         # 複数の検索結果を統合して、より分かりやすい回答を生成
-        # まず、Q&A形式の回答を探す
+        # まず、Q&A形式の回答を探す（質問に関連するキーワードを含むものを優先）
         qa_answer = None
+        question_keywords = request.question.lower()
+        
+        # Q&A形式の回答を探す（質問のキーワードを含むものを優先）
         for result in results:
             if '**回答**:' in result['text']:
-                qa_answer = extract_qa_answer(result['text'])
-                if qa_answer:
-                    break
+                # 質問のキーワードが回答に含まれているか確認
+                result_lower = result['text'].lower()
+                if any(keyword in result_lower for keyword in question_keywords.split() if len(keyword) > 2):
+                    qa_answer = extract_qa_answer(result['text'])
+                    if qa_answer:
+                        print(f"Q&A形式の回答を発見（キーワード一致）: {qa_answer[:100]}...")
+                        break
+        
+        # キーワード一致がない場合は、最初のQ&A形式の回答を使用
+        if not qa_answer:
+            for result in results:
+                if '**回答**:' in result['text']:
+                    qa_answer = extract_qa_answer(result['text'])
+                    if qa_answer:
+                        print(f"Q&A形式の回答を発見: {qa_answer[:100]}...")
+                        break
         
         # Q&A形式の回答が見つかった場合はそれを使用、なければ手順書から回答を生成
         if qa_answer:
             answer = qa_answer
         else:
             answer = format_answer(results, request.question)
+            print(f"手順書からの回答: {answer[:100]}...")
         
         # 関連情報のリストを作成
         sources = [
@@ -163,6 +186,9 @@ async def query(request: QueryRequest):
             sources=sources
         )
     except Exception as e:
+        print(f"エラー: {e}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"検索エラー: {str(e)}")
 
 
@@ -362,5 +388,5 @@ async def upload_files(files: list[UploadFile] = File(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8002)
+    uvicorn.run(app, host="0.0.0.0", port=8003)
 
